@@ -7,7 +7,7 @@
   <a href="#-results"><img src="https://img.shields.io/badge/dev-60%2F60_exact-DE4968?style=flat-square&labelColor=1F1640" alt="dev: 60/60 exact"></a>
   <a href="#-results"><img src="https://img.shields.io/badge/synthetic-600%2F600_exact-DE4968?style=flat-square&labelColor=1F1640" alt="synthetic: 600/600 exact"></a>
   <a href="#-results"><img src="https://img.shields.io/badge/score-0.833_%E2%86%92_1.000-DE4968?style=flat-square&labelColor=1F1640" alt="score: baseline 0.833, TwistLock 1.000"></a>
-  <a href="#-real-magic-angle-samples-fitted-blind"><img src="https://img.shields.io/badge/real_samples-3_fitted_blind-8C2981?style=flat-square&labelColor=1F1640" alt="3 real samples fitted blind"></a>
+  <a href="#-real-magic-angle-samples-fitted-blind"><img src="https://img.shields.io/badge/real_maps-5_fitted_blind_%C2%B7_3_devices-8C2981?style=flat-square&labelColor=1F1640" alt="5 real maps from 3 devices fitted blind"></a>
   <a href="#-run-it"><img src="https://img.shields.io/badge/python-3.10%2B-8C2981?style=flat-square&labelColor=1F1640" alt="Python 3.10+"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-8C2981?style=flat-square&labelColor=1F1640" alt="MIT licence"></a>
 </p>
@@ -77,22 +77,64 @@ Per item, the best cascade, its correlation, the margin to the runner-up and the
 Same matcher, pointed at real STM maps. The authors' calibration is only the centre of a wide search and their
 twist angle is read only after the fit, for the comparison.
 
-| Sample | Site | Reported θ | **TwistLock θ (blind)** | Difference |
-|---|---|---|---|---|
-| Wong et al., Nature 2020, Fig. 1c | AA | 1.06° | **1.061 ± 0.022°** | 0.001° |
-| Oh et al., Nature 2021, Fig. 1c | AA | 1.13° | **1.087 ± 0.016°** | 0.043° |
-| Choi et al., Nature Physics 2021, Fig. 4a | AB | 1.06° | **1.037 ± 0.016°** | 0.023° |
+| Map | Device | Site | Reported θ | **TwistLock θ (blind)** | Difference |
+|---|---|---|---|---|---|
+| Wong et al., Nature 2020, Fig. 1c | A | AA | 1.06° | **1.061 ± 0.022°** | 0.001° |
+| Wong et al., Nature 2020, Fig. 1c, high-res file (second scan, holes only) | A | AA | 1.06° | **1.029 ± 0.011°** | 0.031° |
+| Oh et al., Nature 2021, Fig. 1c | A | AA | 1.13° | **1.087 ± 0.016°** | 0.043° |
+| Wong et al., Nature 2020, Fig. 3a (0.2 % heterostrain) | B | AB | 1.05° | **1.061 ± 0.026°** | 0.011° |
+| Choi et al., Nature Physics 2021, Fig. 4a | Choi | AB | 1.06° | **1.037 ± 0.016°** | 0.023° |
 
-**All three land within 0.05° of the published twist angle, from the spectra alone.** Wong 2020 and Oh 2021 come from
-the same device, and TwistLock reads them consistently: 1.061 ± 0.022° and 1.087 ± 0.016° (difference
-0.026 ± 0.027°). Holding the gate map at the authors' calibration gives the same best points, so the agreement does
-not come from the extra freedom.
+**All five maps, from three devices and both stacking sites, land within 0.05° of the published twist angle, from
+the spectra alone** (mean difference 0.022°). Wong 2020 and Oh 2021 come from the same device, and TwistLock reads
+them consistently: 1.061 ± 0.022° and 1.087 ± 0.016° (difference 0.026 ± 0.027°). A second scan of that device
+(the high-resolution file, hole side only) reads 1.029 ± 0.011°, matching the hole half of the first scan, whose
+best point is θ 1.04°. A second Princeton device (device B, an AB site with 0.2 % heterostrain) comes out at
+1.061 ± 0.026° against a reported 1.05°. For Wong 2020 and Oh 2021, holding the gate map at the authors'
+calibration gives the same best points, so the agreement does not come from the extra freedom.
+
+<sub><i>The device B map and the repeat scan were added after the video and the 2-page summary were made, with the
+same pipeline and search ranges (<a href="scripts/fit_more_panels.py">scripts/fit_more_panels.py</a>,
+<a href="results/task3/real_fits_more.csv">results/task3/real_fits_more.csv</a>).</i></sub>
 
 <p align="center">
   <img src="results/figures/fig5_real_vs_fit.png" alt="Real STM maps (left) beside the best-matching theory cascade (right) for Wong 2020, Oh 2021 and Choi 2021" width="80%">
   <br>
   <sub><i>Left: the measured maps, background removed, on the fitted filling axis. Right: the best theory cascade. Bars: pinned windows.</i></sub>
 </p>
+
+## 🧩 Task 1: experiment and theory, feature by feature
+
+[`scripts/task1_compare.py`](scripts/task1_compare.py) follows the spectral peak column by column on each fitted map
+and on its best theory cascade (same axes, same fitted distortions), then measures the features the brief names: the
+share of each filling interval where the peak stays pinned at the Fermi level (within 4 meV), the width of the pinned
+windows (each one ends at a reset), and the branch energy just after a reset. Per-interval values are in
+[`results/task1/`](results/task1/).
+
+| Map | Pinned share, holes<br>data / theory | Pinned share, electrons<br>data / theory | Median window width (ν)<br>data / theory | Median branch energy (meV)<br>data / theory |
+|---|---|---|---|---|
+| Wong 2020, Fig. 1c (device A, AA) | 0.28 / 0.25 | 0.00 / 0.06 | 0.39 / 0.17 | 5.8 / 12.0 |
+| Oh 2021, Fig. 1c (device A, AA) | 0.25 / 0.25 | 0.26 / 0.13 | 0.31 / 0.39 | 14.2 / 8.8 |
+| Wong 2020, Fig. 3a (device B, AB) | 0.04 / 0.17 | 0.00 / 0.05 | 0.11 / 0.23 | 15.4 / 6.4 |
+| Choi 2021, Fig. 4a (AB) | 0.00 / 0.37 | 0.35 / 0.11 | 0.04 / 0.26 | 12.5 / 11.0 |
+| CT-QMC reference / IPT at the same point (θ 1.05°, ε 6) | 0.71 / 0.43 | 0.69 / 0.45 | 0.63 / 0.32 | 10.8 / 7.0 |
+
+**Where theory works**
+- **The hole side at AA sites.** Both AA maps stay pinned over the same share of the hole side as their best theory
+  cascade: 0.28 against 0.25, and 0.25 against 0.25.
+- **Branch energies are on the right scale:** 6–15 meV in the data, 6–12 meV in theory. They scatter both ways, so
+  they constrain ε only loosely.
+
+**Where it fails**
+- **AB sites.** Both AB maps pin far less than their theory cascade (hole side 0.04 and 0.00, against 0.17 and 0.37).
+  The flat-band states are concentrated on AA sites, so a weaker cascade at AB sites is expected. θ still lands within
+  0.03° at both.
+- **The electron side.** Data and theory disagree in both directions there (Oh 2021: 0.26 against 0.13; Wong 2020
+  device A: 0.00 against 0.06), and the two halves of a map prefer different parameters (see the honest notes). This
+  points to physics the grid leaves out, such as particle–hole asymmetry and heterostrain.
+- **The solver itself.** Against the exact CT-QMC reference at the same point, IPT pins over 0.43–0.45 of the range
+  instead of about 0.70, with windows half as wide (0.32 against 0.63 in ν). That is the narrowing the organisers
+  warned about, measured, and it is why ε read off an IPT fit leans toward weak interaction (next section).
 
 ## ⚛️ Checking the theory against the exact solver
 
@@ -149,12 +191,13 @@ the real-sample fits show.
 <details>
 <summary><b>🧾 Honest notes</b></summary>
 
-- Real maps correlate with the best theory cascade at 0.17–0.30, against 0.87–0.999 for pseudo-experiments. The
+- Real maps correlate with the best theory cascade at 0.17–0.37, against 0.87–0.999 for pseudo-experiments. The
   strongest structure in every real map, the asymmetric band sweep around charge neutrality, is something the
   particle–hole symmetric theory grid cannot produce.
 - The hole and electron halves of the same map prefer different (ε, w0/w1), and every real fit needs bias offsets of
-  1.5–5 meV and tip gating of 1.75–3 meV/ν. Both point to physics the grid leaves out (particle–hole asymmetry,
-  heterostrain, low-temperature order), so the real-data ε and w0/w1 should be read as solver-biased; θ is the robust number.
+  1.5–5 meV and tip gating of 1.75–3 meV/ν (four of the five fits sit at the ±3 meV/ν edge of the tip-gating search).
+  Both point to physics the grid leaves out (particle–hole asymmetry, heterostrain, low-temperature order), so the
+  real-data ε and w0/w1 should be read as solver-biased; θ is the robust number.
 - Not done: new CT-QMC solver runs off the grid (about 20 min per cascade on 12 cores; this ran on 2).
 
 </details>
@@ -178,6 +221,10 @@ python scripts/eval_baseline_synthetic.py val101.pkl                    # baseli
 python -m cascade_hunt.real
 python scripts/make_figs_task3.py
 python scripts/make_banner.py
+
+# two more real maps (device B and a repeat scan of device A, ~5 min), then the task 1 feature table
+python scripts/fit_more_panels.py
+python scripts/task1_compare.py
 ```
 
 The C kernels compile on first import. To use a local copy of the data, set `CASCADE_HUNTERS_DATA=/path`.
@@ -186,7 +233,8 @@ The C kernels compile on first import. To use a local copy of the data, set `CAS
 
 ```
 cascade_hunt/        matcher (Python + C kernels), predictor, local check, real-data fits
-scripts/             synthetic data, evaluation, figures, banner
+scripts/             synthetic data, evaluation, extra real maps, task 1 comparison, figures, banner
+results/task1/       task 1: pinned windows, resets and branch energies, data against theory (CSV, JSON)
 results/task2/       test and dev predictions, with per-item details
 results/task3/       real-sample fits: landscapes, bootstrap, halves, features (JSON, CSV, maps)
 results/validation/  dev score, synthetic scores, local checks
